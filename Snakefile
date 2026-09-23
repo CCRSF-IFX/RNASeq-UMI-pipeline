@@ -1,22 +1,5 @@
 #Snakefile for STAR RNA-seq pipeline
 #CCR-SF IFX
-#2020/07/23 schaughencypm: Version 2. See previous version for previous notes. Cleaned up the snakefile. Updated Kraken to Kraken2.
-#2020/08/07 schaughencypm: Added strandedness to RSEM rules.
-#2020/08/14 shent2: disabled scpbiowulf and stopped generating tarfiles
-#2020/08/17 chenv3: added laneBarcode to the copy script
-#2020/08/26 shent2: modified to keep sample.bam.sorted.markdup.bam for data delivery
-#2020/09/10 shent2: modified the way to retrive the NAS ID in the project name. The NAS ID will be CS000000 if it's not included in the project name.
-#2021/03/24 shent2: added rules to genreate MultiQC reports including/excluding the Kraken module
-#2021/04/13 shent2: modified the name of the csafe log file
-#2021/05/20 shent2: 1. add projectName_flowcell_multiqc_kraken.html, RunParameters.xml and RunInfo.xml to the copy rule
-#                   2. raise an exception when RunParameters.xml and RunInfo.xml don't exist
-#2021/08/26 shent2: assgined the project name in rule wreport so that the NAS ID is parsed from the current project name instead of the one on LIMS
-#2022/10/14 shent2: copied Sample_{sample}/{sample}_rsem.isoforms.results and Sample_{sample}/{sample}_rsem.plots.pdf to the RSEM folder for data delivery
-#06/08/2023 birajs2: Modified the pipeline from is2 to Qmulo storage area
-#03/27/2025 buttyn: Added a new rule bamtobigwig using deeptools to create bigwig coverage files.
-#09/23/2026 chenv3: Added configurable R2 UMI extraction, optional UMI-derived
-#                   R1 read-through trimming, paired UMI-tools deduplication,
-#                   and final STAR realignment of deduplicated read pairs.
 
 shell.executable("/bin/bash")
 shell.prefix("source /etc/profile.d/modules.sh; ")
