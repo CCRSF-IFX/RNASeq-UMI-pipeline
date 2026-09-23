@@ -11,32 +11,6 @@ names so that existing STAR, RSEM, Picard, RSeQC, Kraken2, FastQC, and MultiQC
 steps continue to work. The source snapshot and hashes are recorded in
 [UPSTREAM_SNAPSHOT.md](UPSTREAM_SNAPSHOT.md).
 
-## Current status and safety boundary
-
-- The canonical checkout is
-  `/mnt/ccrsf-static/Analysis/chenx3/RNASeq-UMI-pipeline` on the HPC.
-- Repository commits and pushes are made as `chenx3` from that HPC checkout,
-  not from a local computer. Production workflow validation and future runs
-  use the shared `ccrsfifx` account.
-- Preparing and testing this repository does not submit a production job. No
-  Slurm job was submitted during repository preparation.
-- `RNASEQ_UMI_LAYOUT_CONFIRMED` defaults to false. The Snakefile stops before
-  constructing the DAG until the actual library chemistry and read structure
-  have been reviewed.
-- Delivery/archive writes and completion/error email are disabled by default.
-  They are separate production actions and must not be enabled merely to test
-  the workflow.
-- `submit.sh` is a real Slurm launcher. Do not run `sbatch submit.sh` until the
-  project inputs, UMI layout, reference, dry-run output, and authorization to
-  submit have all been reviewed.
-
-HPC acceptance testing on 2026-09-23 passed under both `chenx3` and the
-production `ccrsfifx` account: UMI-tools 1.1.6 and samtools 1.16.1 completed
-the synthetic extract/dedup/BAM-to-FASTQ test, all four helper unit tests
-passed, and Snakemake 5.8.1 built the complete 29-job paired hg38 DAG and ended
-with `This was a dry-run`. This validates setup and command construction; it is
-not evidence of a complete production-data run.
-
 ## Supported library model
 
 This release supports paired-end Illumina data with an inline UMI at the 5-prime
