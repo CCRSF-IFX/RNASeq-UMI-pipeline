@@ -1,0 +1,8 @@
+name: rnaseq-umi-tools-1.1.6
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.11
+  - umi_tools=1.1.6

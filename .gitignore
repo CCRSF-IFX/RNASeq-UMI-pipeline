@@ -1,0 +1,48 @@
+# Project-local software environments
+.conda/
+.venv/
+
+# Python caches and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Snakemake state and logs
+.snakemake/
+snakemake.log
+snakemake.stats
+*.dag.dot
+*.dag.svg
+
+# Slurm artifacts
+slurm-*.out
+slurm-*.err
+job.log
+
+# Analysis inputs and generated per-sample output
+fastq/
+Sample_*/
+RSEM/
+
+# Generated project reports and delivery artifacts
+*_multiqc.html
+*_multiqc_kraken.html
+*.analysis.tar
+*.fastq.tar
+*_copy.txt
+meta2json_complete.txt
+csafe_*.log
+*_scp.err
+
+# Local validation workspaces
+.test-work/
+scratch/
+tmp/
+
+# Editor and operating-system noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
