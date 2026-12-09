@@ -100,14 +100,51 @@ sample sheet and project metadata, not from the investigator or sample name.
 The supported labels are those defined in `reference.py`; commonly used values
 include `hg38` and `mm10`.
 
+## Validate the UMI helper without production data
+
+From the repository root, use Python 3.11 (the CI version). The helper tests
+generate synthetic paired FASTQs in temporary directories and require no
+reference genome, cluster account, or external Python packages:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+To exercise actual extraction, paired deduplication, and BAM-to-FASTQ recovery
+without site-managed tools, use the separate smoke environment on a supported
+Bioconda Linux platform. This does not change the production environment. The
+test does not invoke Slurm, STAR, or the full Snakemake workflow:
+
+```bash
+conda env create --prefix "$PWD/.conda/umi-smoke" --file environment.smoke.yml
+RNASEQ_UMI_ENV="$PWD/.conda/umi-smoke" \
+RNASEQ_UMI_SAMTOOLS="$PWD/.conda/umi-smoke/bin/samtools" \
+  bash scripts/hpc_smoke_test.sh
+```
+
+The helper tests cover paired read names, UMI/sequence normalization, and
+error handling. The smoke test adds native UMI-tools and samtools validation,
+but neither checks the full analysis DAG or its statistical outputs.
+
+## Full workflow portability
+
+The startup currently includes a site-managed run-parameter helper even with
+delivery off. A portable analysis profile would need to decouple that helper,
+declare executable versions and adapter/QC resources, and supply a reference
+bundle with a STAR genome index, RSEM transcriptome index, RSeQC BED, and
+Picard refFlat and rRNA interval files. The current configuration does not
+provide that profile. Archive/report generation and notifications are
+institutional steps, not part of the standalone helper. Keep them disabled
+when testing away from the production site.
+
 ## Install the pinned UMI environment on the HPC
 
 From the HPC checkout:
 
 ```bash
-cd /mnt/ccrsf-static/Analysis/chenx3/RNASeq-UMI-pipeline
+cd /path/to/RNASeq-UMI-pipeline
 
-CONDA=/mnt/ccrsf-ifx/Software/tools/Anaconda/3.11/condabin/conda
+CONDA="${CONDA_EXE:-conda}"
 "${CONDA}" env create \
   --solver libmamba \
   --prefix "${PWD}/.conda/umi-tools-1.1.6" \
@@ -162,7 +199,7 @@ These checks are non-submitting. Run them on the HPC, not on a local computer:
 cd /absolute/path/to/the/dedicated/analysis-directory
 
 UMI_ENV=/absolute/path/to/RNASeq-UMI-pipeline/.conda/umi-tools-1.1.6
-SNAKEMAKE=/mnt/nasapps/development/python/3.7.1/bin/snakemake
+SNAKEMAKE=/path/to/site-supported/snakemake
 
 "${UMI_ENV}/bin/python" -m unittest discover -s tests -v
 "${UMI_ENV}/bin/python" -m py_compile \

@@ -147,6 +147,39 @@ class TrimUmiReadthroughTests(unittest.TestCase):
             self.assertTrue(read_fastq(output_r2)[0][0].endswith("_ACGTACGT"))
             self.assertIn("r1_readthrough_trimmed_pairs\t0", summary.read_text())
 
+    def test_rejects_output_alias_without_overwriting_input(self):
+        tag = "ACGTACGTACCGGG"
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            original = base / "input_R1.fastq.gz"
+            alias = base / "alias_R1.fastq.gz"
+            alias.symlink_to(original)
+            r1_record = (f"@read/1_{tag}", "A" * 40)
+            result, _, output_r2, summary = self.run_script(
+                directory, [r1_record], [(f"@read/2_{tag}", "T" * 40)],
+                "--output-r1", str(alias),
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("must use distinct paths", result.stderr)
+            self.assertEqual(read_fastq(original)[0][:2], r1_record)
+            self.assertTrue(alias.is_symlink())
+            self.assertFalse(output_r2.exists())
+            self.assertFalse(summary.exists())
+
+    def test_rejects_output_and_summary_sharing_a_path(self):
+        tag = "ACGTACGTACCGGG"
+        with tempfile.TemporaryDirectory() as directory:
+            result, output_r1, output_r2, summary = self.run_script(
+                directory, [(f"@read/1_{tag}", "A" * 40)],
+                [(f"@read/2_{tag}", "T" * 40)],
+                "--summary", str(Path(directory) / "output_R1.fastq.gz"),
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("must use distinct paths", result.stderr)
+            self.assertFalse(output_r1.exists())
+            self.assertFalse(output_r2.exists())
+            self.assertFalse(summary.exists())
+
     def test_rejects_different_pair_counts(self):
         tag = "ACGTACGTACCGGG"
         with tempfile.TemporaryDirectory() as directory:

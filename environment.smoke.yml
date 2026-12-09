@@ -1,0 +1,10 @@
+# Separate environment for the synthetic UMI-tools + samtools smoke test.
+name: rnaseq-umi-smoke
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.11
+  - umi_tools=1.1.6
+  - samtools=1.16.1

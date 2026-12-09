@@ -132,6 +132,16 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    inputs = [Path(args.input_r1), Path(args.input_r2)]
+    outputs = [Path(args.output_r1), Path(args.output_r2), Path(args.summary)]
+    seen = []
+    for path in inputs + outputs:
+        for previous in seen:
+            if path.resolve() == previous.resolve() or (
+                path.exists() and previous.exists() and path.samefile(previous)
+            ):
+                raise ValueError("input mates and output files must use distinct paths")
+        seen.append(path)
     Path(args.output_r1).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output_r2).parent.mkdir(parents=True, exist_ok=True)
     Path(args.summary).parent.mkdir(parents=True, exist_ok=True)

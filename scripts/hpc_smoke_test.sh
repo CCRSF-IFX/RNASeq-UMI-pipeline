@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# HPC-only smoke test for the UMI extraction/normalization path.
+# Synthetic smoke test for UMI extraction, deduplication, and BAM-to-FASTQ recovery.
 # This script never invokes Snakemake, Slurm, sbatch, or production inputs.
 
 set -euo pipefail
